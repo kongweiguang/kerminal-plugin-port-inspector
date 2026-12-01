@@ -102,7 +102,8 @@ fn resolve_process(
     } else if pid == 4 {
         ("System".to_owned(), None)
     } else {
-        query_process_image(pid).unwrap_or_else(|| (format!("PID {pid}"), None))
+        // 无法读取受保护/高权限系统进程镜像名时留空，由模型层统一展示语义名称，避免出现 "PID 5472 (PID 5472)" 重复。
+        query_process_image(pid).unwrap_or_else(|| (String::new(), None))
     };
     cache.insert(pid, resolved.clone());
     resolved

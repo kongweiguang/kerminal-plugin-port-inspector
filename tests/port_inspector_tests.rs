@@ -158,6 +158,24 @@ fn filter_and_kill_protection_rules_work() {
     let row = entries[0].to_list_row(Locale::ZhCn);
     assert_eq!(row["group"], "TCP");
     assert_eq!(row["title"], ":3000  node.exe (PID 1234)");
+
+    // 受保护系统进程无镜像名时不得输出重复的 "PID 5472 (PID 5472)"。
+    let protected = PortEntry {
+        id: "3".into(),
+        protocol: Protocol::Udp,
+        local_addr: "0.0.0.0".into(),
+        local_port: 53,
+        remote_addr: None,
+        state: "UNCONN".into(),
+        pid: Some(5472),
+        process_name: String::new(),
+        command: None,
+        is_listening: true,
+    };
+    assert_eq!(
+        protected.to_list_row(Locale::ZhCn)["title"],
+        ":53  系统 / 受保护进程 (PID 5472)"
+    );
 }
 
 #[test]

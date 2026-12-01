@@ -12,8 +12,8 @@ pub const PLUGIN_VERSION: &str = match option_env!("KERMINAL_PLUGIN_VERSION") {
     None => "0.1.0",
 };
 pub const VIEW_ID: &str = "port.inspector.panel";
-/// 每页展示 25 条，兼顾窄右栏阅读密度与分页浏览效率。
-pub const PAGE_SIZE: usize = 25;
+/// 每页展示 12 条，让端口列表与下方详情操作卡在同一视口内清晰可见，点击条目立即有操作反馈。
+pub const PAGE_SIZE: usize = 12;
 
 /// 传输层协议。
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
@@ -184,7 +184,13 @@ impl PortEntry {
     /// @author kongweiguang
     pub fn to_list_row(&self, locale: Locale) -> Value {
         let proc_display = if self.process_name.is_empty() {
-            locale.pick("未知进程", "Unknown").to_owned()
+            if self.pid.is_some() {
+                locale
+                    .pick("系统 / 受保护进程", "Protected process")
+                    .to_owned()
+            } else {
+                locale.pick("未知进程", "Unknown").to_owned()
+            }
         } else {
             self.process_name.clone()
         };

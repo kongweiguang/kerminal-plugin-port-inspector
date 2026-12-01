@@ -93,53 +93,69 @@
               "on_submit": "change_source"
             },
             {
-              "type": "row",
-              "appearance": "stretch-first",
+              "type": "stack",
               "gap": "sm",
               "children": [
                 {
-                  "type": "input",
-                  "bind": "query",
-                  "label": "%field.query%",
-                  "placeholder": "%placeholder.query%",
-                  "on_submit": "filter_changed"
+                  "type": "text",
+                  "appearance": "label",
+                  "text": "%field.query%"
                 },
                 {
-                  "type": "button",
-                  "action": "filter_changed",
-                  "label": "%action.filter%",
-                  "icon": "search",
-                  "variant": "secondary"
-                },
-                {
-                  "type": "button",
-                  "action": "clear_query",
-                  "label": "%action.clearQuery%",
-                  "icon": "x",
-                  "variant": "ghost",
-                  "visible": "$hasQuery"
+                  "type": "row",
+                  "appearance": "stretch-first",
+                  "gap": "sm",
+                  "children": [
+                    {
+                      "type": "input",
+                      "bind": "query",
+                      "placeholder": "%placeholder.query%",
+                      "on_submit": "filter_changed"
+                    },
+                    {
+                      "type": "button",
+                      "action": "filter_changed",
+                      "label": "%action.filter%",
+                      "icon": "search",
+                      "variant": "secondary"
+                    },
+                    {
+                      "type": "button",
+                      "action": "clear_query",
+                      "label": "%action.clearQuery%",
+                      "icon": "x",
+                      "variant": "ghost",
+                      "visible": "$hasQuery"
+                    }
+                  ]
                 }
               ]
             },
             {
-              "type": "select",
-              "bind": "protocol",
-              "label": "%field.protocol%",
-              "on_change": "filter_changed",
-              "options": [
-                { "label": "%option.all%", "value": "all" },
-                { "label": "%option.tcp%", "value": "tcp" },
-                { "label": "%option.udp%", "value": "udp" }
-              ]
-            },
-            {
-              "type": "select",
-              "bind": "stateScope",
-              "label": "%field.scope%",
-              "on_change": "filter_changed",
-              "options": [
-                { "label": "%option.listenOnly%", "value": "listen" },
-                { "label": "%option.allStates%", "value": "all" }
+              "type": "row",
+              "gap": "sm",
+              "children": [
+                {
+                  "type": "select",
+                  "bind": "protocol",
+                  "label": "%field.protocol%",
+                  "on_change": "filter_changed",
+                  "options": [
+                    { "label": "%option.all%", "value": "all" },
+                    { "label": "%option.tcp%", "value": "tcp" },
+                    { "label": "%option.udp%", "value": "udp" }
+                  ]
+                },
+                {
+                  "type": "select",
+                  "bind": "stateScope",
+                  "label": "%field.scope%",
+                  "on_change": "filter_changed",
+                  "options": [
+                    { "label": "%option.listenOnly%", "value": "listen" },
+                    { "label": "%option.allStates%", "value": "all" }
+                  ]
+                }
               ]
             }
           ]
