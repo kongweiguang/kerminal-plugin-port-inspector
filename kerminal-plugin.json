@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "id": "kongweiguang.port-inspector",
+  "name": {
+    "zh-CN": "端口与进程排查",
+    "en": "Port & Process Inspector"
+  },
+  "description": {
+    "zh-CN": "快速排查本机与远端 SSH 主机的开放端口、监听状态与占用进程，支持实时过滤、复制信息与本机二次确认结束进程。",
+    "en": "Inspect open ports, listening states, and owning processes locally or over SSH with instant filtering and two-step local process termination."
+  },
+  "version": "0.1.0",
+  "api": ">=1.1.0 <2.0.0",
+  "publisher": "kongweiguang",
+  "license": "GPL-3.0-or-later",
+  "repository": "https://github.com/kongweiguang/kerminal-plugin-port-inspector",
+  "categories": [
+    "network"
+  ],
+  "icon": "icon.svg",
+  "runtime": {
+    "kind": "sidecar",
+    "main": {
+      "windows-x86_64": "bin/kerminal-plugin-sidecar.exe",
+      "linux-x86_64": "bin/kerminal-plugin-sidecar",
+      "macos-x86_64": "bin/kerminal-plugin-sidecar",
+      "macos-aarch64": "bin/kerminal-plugin-sidecar"
+    },
+    "activation": "on-demand"
+  },
+  "permissions": [
+    "full-access",
+    "clipboard.write",
+    "hosts.list",
+    "ssh.exec"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "id": "port-inspector.panel",
+        "title": "%tool.title%",
+        "view": "port.inspector.panel",
+        "scope": "window",
+        "icon": "icon.svg"
+      }
+    ],
+    "mcp_tools": [
+      {
+        "name": "list_ports",
+        "description": "%mcp.list_ports.description%",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": ["local", "ssh"],
+              "description": "Data source: local machine or an SSH host from Kerminal"
+            },
+            "host_id": {
+              "type": "string",
+              "description": "Required when source is ssh"
+            },
+            "protocol": {
+              "type": "string",
+              "enum": ["all", "tcp", "udp"],
+              "description": "Filter by transport protocol"
+            },
+            "listen_only": {
+              "type": "boolean",
+              "description": "Only return listening sockets (default true)"
+            },
+            "query": {
+              "type": "string",
+              "description": "Case-insensitive filter on port, address, process name, or PID"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "description": "Maximum number of entries to return (default 100)"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "inspect_port",
+        "description": "%mcp.inspect_port.description%",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "description": "Target local port number to inspect"
+            },
+            "protocol": {
+              "type": "string",
+              "enum": ["all", "tcp", "udp"],
+              "description": "Optional transport protocol filter"
+            },
+            "source": {
+              "type": "string",
+              "enum": ["local", "ssh"],
+              "description": "Data source: local or ssh"
+            },
+            "host_id": {
+              "type": "string",
+              "description": "Required when source is ssh"
+            }
+          },
+          "required": ["port"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "views": {
+    "port.inspector.panel": {
+      "kind": "native",
+      "file": "views/panel.json"
+    }
+  },
+  "l10n": "l10n"
+}

@@ -1,0 +1,331 @@
+{
+  "schema": 1,
+  "data": {
+    "source": "local",
+    "sourceOptions": [],
+    "query": "",
+    "protocol": "all",
+    "stateScope": "listen",
+    "loading": false,
+    "error": "",
+    "hasError": false,
+    "notice": "",
+    "hasNotice": false,
+    "summary": "",
+    "rows": [],
+    "isEmpty": false,
+    "emptyText": "",
+    "selectedId": "",
+    "copiedId": "",
+    "hasSelection": false,
+    "selectedProtoBadge": "",
+    "selectedStateBadge": "",
+    "selectedSourceBadge": "",
+    "selectedLocal": "",
+    "selectedRemote": "",
+    "hasSelectedRemote": false,
+    "selectedProcess": "",
+    "selectedPid": "",
+    "hasSelectedPid": false,
+    "selectedCommand": "",
+    "hasSelectedCommand": false,
+    "canRequestKill": false,
+    "canCopyRemoteKill": false,
+    "hasKillBlockedReason": false,
+    "killBlockedReason": "",
+    "confirmKill": false,
+    "confirmKillText": "",
+    "killing": false,
+    "hasPagination": false,
+    "canPrevPage": false,
+    "canNextPage": false,
+    "pageLabel": ""
+  },
+  "root": {
+    "type": "scroll",
+    "appearance": "inset",
+    "action_error": "$error",
+    "child": {
+      "type": "stack",
+      "gap": "md",
+      "children": [
+        {
+          "type": "row",
+          "appearance": "header",
+          "gap": "sm",
+          "children": [
+            {
+              "type": "text",
+              "appearance": "title",
+              "text": "%tool.title%"
+            },
+            {
+              "type": "button",
+              "action": "refresh",
+              "label": "%action.refresh%",
+              "icon": "refresh-cw",
+              "variant": "primary",
+              "busy": "$loading"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "",
+          "appearance": "grouped",
+          "gap": "sm",
+          "children": [
+            {
+              "type": "input",
+              "bind": "source",
+              "label": "%field.source%",
+              "placeholder": "%placeholder.source%",
+              "select_options": "$sourceOptions",
+              "on_change": "change_source",
+              "on_submit": "change_source"
+            },
+            {
+              "type": "input",
+              "bind": "query",
+              "label": "%field.query%",
+              "placeholder": "%placeholder.query%",
+              "on_change": "filter_changed",
+              "on_submit": "filter_changed"
+            },
+            {
+              "type": "select",
+              "bind": "protocol",
+              "label": "%field.protocol%",
+              "on_change": "filter_changed",
+              "options": [
+                { "label": "%option.all%", "value": "all" },
+                { "label": "%option.tcp%", "value": "tcp" },
+                { "label": "%option.udp%", "value": "udp" }
+              ]
+            },
+            {
+              "type": "select",
+              "bind": "stateScope",
+              "label": "%field.scope%",
+              "on_change": "filter_changed",
+              "options": [
+                { "label": "%option.listenOnly%", "value": "listen" },
+                { "label": "%option.allStates%", "value": "all" }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "notice",
+          "text": "$error",
+          "tone": "danger",
+          "visible": "$hasError"
+        },
+        {
+          "type": "notice",
+          "text": "$notice",
+          "tone": "success",
+          "visible": "$hasNotice"
+        },
+        {
+          "type": "section",
+          "title": "%detail.title%",
+          "appearance": "grouped",
+          "gap": "sm",
+          "visible": "$hasSelection",
+          "children": [
+            {
+              "type": "row",
+              "gap": "sm",
+              "children": [
+                {
+                  "type": "badge",
+                  "text": "$selectedProtoBadge",
+                  "tone": "default",
+                  "appearance": "mono"
+                },
+                {
+                  "type": "badge",
+                  "text": "$selectedStateBadge",
+                  "tone": "success"
+                },
+                {
+                  "type": "badge",
+                  "text": "$selectedSourceBadge",
+                  "tone": "muted"
+                }
+              ]
+            },
+            {
+              "type": "keyvalue",
+              "label": "%detail.local%",
+              "value": "$selectedLocal",
+              "copyable": true,
+              "monospace": true
+            },
+            {
+              "type": "keyvalue",
+              "label": "%detail.remote%",
+              "value": "$selectedRemote",
+              "copyable": true,
+              "monospace": true,
+              "visible": "$hasSelectedRemote"
+            },
+            {
+              "type": "keyvalue",
+              "label": "%detail.process%",
+              "value": "$selectedProcess",
+              "copyable": true
+            },
+            {
+              "type": "keyvalue",
+              "label": "%detail.pid%",
+              "value": "$selectedPid",
+              "copyable": true,
+              "monospace": true,
+              "visible": "$hasSelectedPid"
+            },
+            {
+              "type": "keyvalue",
+              "label": "%detail.command%",
+              "value": "$selectedCommand",
+              "copyable": true,
+              "monospace": true,
+              "visible": "$hasSelectedCommand"
+            },
+            {
+              "type": "text",
+              "text": "$killBlockedReason",
+              "tone": "muted",
+              "appearance": "caption",
+              "visible": "$hasKillBlockedReason"
+            },
+            {
+              "type": "row",
+              "appearance": "between",
+              "gap": "sm",
+              "children": [
+                {
+                  "type": "button",
+                  "action": "request_kill",
+                  "label": "%action.kill%",
+                  "icon": "octagon-x",
+                  "variant": "danger",
+                  "visible": "$canRequestKill"
+                },
+                {
+                  "type": "button",
+                  "action": "copy_remote_kill",
+                  "label": "%action.copyKillCmd%",
+                  "icon": "copy",
+                  "variant": "secondary",
+                  "visible": "$canCopyRemoteKill"
+                },
+                {
+                  "type": "button",
+                  "action": "clear_selection",
+                  "label": "%action.closeDetail%",
+                  "variant": "ghost"
+                }
+              ]
+            },
+            {
+              "type": "stack",
+              "gap": "sm",
+              "visible": "$confirmKill",
+              "children": [
+                {
+                  "type": "notice",
+                  "text": "$confirmKillText",
+                  "tone": "warning"
+                },
+                {
+                  "type": "row",
+                  "appearance": "between",
+                  "gap": "sm",
+                  "children": [
+                    {
+                      "type": "button",
+                      "action": "confirm_kill",
+                      "label": "%action.confirmKill%",
+                      "variant": "danger",
+                      "busy": "$killing"
+                    },
+                    {
+                      "type": "button",
+                      "action": "cancel_kill",
+                      "label": "%action.cancel%",
+                      "variant": "secondary"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "%list.title%",
+          "appearance": "grouped",
+          "gap": "sm",
+          "children": [
+            {
+              "type": "text",
+              "text": "$summary",
+              "tone": "muted",
+              "appearance": "caption"
+            },
+            {
+              "type": "text",
+              "text": "$emptyText",
+              "tone": "muted",
+              "appearance": "centered-caption",
+              "visible": "$isEmpty"
+            },
+            {
+              "id": "ports-list",
+              "type": "list",
+              "items": "$rows",
+              "key": "id",
+              "title": "title",
+              "subtitle": "group",
+              "on_activate": "select_row",
+              "appearance": "flat-copy-list",
+              "row_action": "copy_row",
+              "selected_binding": "$selectedId",
+              "copied_binding": "$copiedId"
+            },
+            {
+              "type": "row",
+              "appearance": "between",
+              "gap": "sm",
+              "visible": "$hasPagination",
+              "children": [
+                {
+                  "type": "button",
+                  "action": "prev_page",
+                  "label": "%action.prevPage%",
+                  "variant": "secondary",
+                  "visible": "$canPrevPage"
+                },
+                {
+                  "type": "text",
+                  "text": "$pageLabel",
+                  "tone": "muted",
+                  "appearance": "caption"
+                },
+                {
+                  "type": "button",
+                  "action": "next_page",
+                  "label": "%action.nextPage%",
+                  "variant": "secondary",
+                  "visible": "$canNextPage"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
