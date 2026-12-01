@@ -500,3 +500,44 @@ async fn rpc_covers_filtering_copy_remote_ssh_and_mcp_list_ports() {
     drop(writer);
     server_task.await.expect("join").expect("clean exit");
 }
+
+#[test]
+fn panel_l10n_keys_and_icons_are_consistent() {
+    let panel_raw = include_str!("../resources/views/panel.json");
+    let zh: serde_json::Map<String, Value> =
+        serde_json::from_str(include_str!("../resources/l10n/zh-CN.json")).expect("zh-CN json");
+    let en: serde_json::Map<String, Value> =
+        serde_json::from_str(include_str!("../resources/l10n/en.json")).expect("en json");
+    assert_eq!(zh.len(), en.len());
+    for key in zh.keys() {
+        assert!(en.contains_key(key), "en.json missing key {key}");
+    }
+    let panel: Value = serde_json::from_str(panel_raw).expect("panel json");
+    let allowed_icons = ["refresh-cw", "search", "x", "octagon-x", "copy"];
+    fn walk(node: &Value, zh: &serde_json::Map<String, Value>, allowed: &[&str]) {
+        match node {
+            Value::String(s) if s.starts_with('%') && s.ends_with('%') && s.len() > 2 => {
+                let key = &s[1..s.len() - 1];
+                assert!(zh.contains_key(key), "missing l10n key {key}");
+            }
+            Value::Object(map) => {
+                if let Some(Value::String(icon)) = map.get("icon") {
+                    assert!(
+                        allowed.contains(&icon.as_str()),
+                        "unverified builtin icon: {icon}"
+                    );
+                }
+                for v in map.values() {
+                    walk(v, zh, allowed);
+                }
+            }
+            Value::Array(arr) => {
+                for v in arr {
+                    walk(v, zh, allowed);
+                }
+            }
+            _ => {}
+        }
+    }
+    walk(&panel["root"], &zh, &allowed_icons);
+}

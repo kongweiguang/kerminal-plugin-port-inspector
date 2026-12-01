@@ -4,10 +4,11 @@
     "source": "local",
     "sourceOptions": [],
     "query": "",
+    "hasQuery": false,
     "protocol": "all",
     "stateScope": "listen",
     "loading": false,
-    "error": "",
+    "error": null,
     "hasError": false,
     "notice": "",
     "hasNotice": false,
@@ -85,12 +86,33 @@
               "on_submit": "change_source"
             },
             {
-              "type": "input",
-              "bind": "query",
-              "label": "%field.query%",
-              "placeholder": "%placeholder.query%",
-              "on_change": "filter_changed",
-              "on_submit": "filter_changed"
+              "type": "row",
+              "appearance": "stretch-first",
+              "gap": "sm",
+              "children": [
+                {
+                  "type": "input",
+                  "bind": "query",
+                  "label": "%field.query%",
+                  "placeholder": "%placeholder.query%",
+                  "on_submit": "filter_changed"
+                },
+                {
+                  "type": "button",
+                  "action": "filter_changed",
+                  "label": "%action.filter%",
+                  "icon": "search",
+                  "variant": "secondary"
+                },
+                {
+                  "type": "button",
+                  "action": "clear_query",
+                  "label": "%action.clearQuery%",
+                  "icon": "x",
+                  "variant": "ghost",
+                  "visible": "$hasQuery"
+                }
+              ]
             },
             {
               "type": "select",

@@ -276,7 +276,11 @@ impl InstanceState {
             )
         };
 
-        let error_text = self.error.clone().unwrap_or_default();
+        let error_value = match self.error.as_deref().filter(|s| !s.is_empty()) {
+            Some(msg) => Value::String(msg.to_owned()),
+            None => Value::Null,
+        };
+        let has_error = !error_value.is_null();
         let notice_text = self.notice.clone().unwrap_or_default();
         let has_pagination = total_pages > 1;
         let page_label = match locale {
@@ -288,6 +292,7 @@ impl InstanceState {
             "source": self.source.option_value(),
             "sourceOptions": self.source_options(locale),
             "query": self.filter.query,
+            "hasQuery": !self.filter.query.trim().is_empty(),
             "protocol": match self.filter.protocol {
                 ProtocolFilter::All => "all",
                 ProtocolFilter::Tcp => "tcp",
@@ -295,8 +300,8 @@ impl InstanceState {
             },
             "stateScope": if self.filter.listen_only { "listen" } else { "all" },
             "loading": false,
-            "error": error_text,
-            "hasError": !error_text.is_empty(),
+            "error": error_value,
+            "hasError": has_error,
             "notice": notice_text,
             "hasNotice": !notice_text.is_empty(),
             "summary": summary,
@@ -435,6 +440,13 @@ impl PortInspectorService {
 
         match action {
             "filter_changed" => {
+                state.page = 0;
+                state.error = None;
+                let patch = state.project(self.locale);
+                Ok(json!({ "patch": patch }))
+            }
+            "clear_query" => {
+                state.filter.query.clear();
                 state.page = 0;
                 state.error = None;
                 let patch = state.project(self.locale);
