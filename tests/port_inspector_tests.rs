@@ -138,11 +138,26 @@ fn filter_and_kill_protection_rules_work() {
         ssh_hosts_from_response(&json!({
             "hosts": [
                 {"id": "h1", "name": "Prod", "kind": "ssh"},
+                {
+                    "id": "h3",
+                    "name": "Gateway",
+                    "kind": "ssh",
+                    "host": "10.0.1.5",
+                    "port": 2222,
+                    "username": "ops",
+                    "group_name": "生产"
+                },
                 {"id": "h2", "name": "Win", "kind": "rdp"}
             ]
         })),
-        vec![("h1".into(), "Prod".into())]
+        vec![
+            ("h1".into(), "Prod".into()),
+            ("h3".into(), "Gateway · ops@10.0.1.5:2222 [生产]".into()),
+        ]
     );
+    let row = entries[0].to_list_row(Locale::ZhCn);
+    assert_eq!(row["group"], "TCP");
+    assert_eq!(row["title"], ":3000  node.exe (PID 1234)");
 }
 
 #[test]
@@ -513,7 +528,7 @@ fn panel_l10n_keys_and_icons_are_consistent() {
         assert!(en.contains_key(key), "en.json missing key {key}");
     }
     let panel: Value = serde_json::from_str(panel_raw).expect("panel json");
-    let allowed_icons = ["refresh-cw", "search", "x", "octagon-x", "copy"];
+    let allowed_icons = ["refresh-cw", "search", "x", "octagon-x", "copy", "terminal"];
     fn walk(node: &Value, zh: &serde_json::Map<String, Value>, allowed: &[&str]) {
         match node {
             Value::String(s) if s.starts_with('%') && s.ends_with('%') && s.len() > 2 => {

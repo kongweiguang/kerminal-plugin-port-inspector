@@ -179,7 +179,7 @@ impl PortEntry {
         )
     }
 
-    /// 投影为 `flat-copy-list` 行对象；`group` 充当宿主分组标题，`hint` 充当悬浮提示。
+    /// 投影为 `flat-copy-list` 行对象；`group` 仅放短协议标识适配宿主 4.5rem 左列，避免文本截断。
     ///
     /// @author kongweiguang
     pub fn to_list_row(&self, locale: Locale) -> Value {
@@ -192,8 +192,16 @@ impl PortEntry {
             .pid
             .map(|pid| format!(" (PID {pid})"))
             .unwrap_or_default();
-        let group = format!("{} · {}", self.protocol.label(), self.state);
-        let title = format!(":{}  {}{}", self.local_port, proc_display, pid_suffix);
+        let state_suffix = if self.is_listening {
+            String::new()
+        } else {
+            format!(" · {}", self.state)
+        };
+        let group = self.protocol.label().to_owned();
+        let title = format!(
+            ":{}  {}{}{}",
+            self.local_port, proc_display, pid_suffix, state_suffix
+        );
         let mut hint = format!("{} · {}", self.local_endpoint(), self.state);
         if let Some(cmd) = self.command.as_deref().filter(|c| !c.is_empty()) {
             hint.push_str(" · ");

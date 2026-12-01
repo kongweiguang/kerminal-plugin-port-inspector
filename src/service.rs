@@ -176,6 +176,7 @@ impl InstanceState {
             has_sel_cmd,
             can_request_kill,
             can_copy_remote_kill,
+            can_copy_remote_probe,
             kill_blocked_reason,
             confirm_kill,
             confirm_kill_text,
@@ -190,6 +191,7 @@ impl InstanceState {
             let cmd = entry.command.clone().unwrap_or_default();
             let mut can_req = false;
             let mut can_copy_remote = false;
+            let mut can_copy_probe = false;
             let mut blocked = String::new();
             let mut confirming = false;
             let mut confirm_text = String::new();
@@ -226,10 +228,11 @@ impl InstanceState {
                     can_copy_remote = true;
                 }
                 (DataSource::Ssh { .. }, None) => {
+                    can_copy_probe = true;
                     blocked = locale
                         .pick(
-                            "远端未返回 PID（可能需要更高权限运行 ss/netstat）",
-                            "Remote PID unavailable (insufficient remote privileges)",
+                            "远端未返回 PID（普通用户通常需 sudo 才能看到其他用户进程）",
+                            "Remote PID unavailable (sudo is usually needed for other users' processes)",
                         )
                         .to_owned();
                 }
@@ -250,6 +253,7 @@ impl InstanceState {
                 !cmd.is_empty(),
                 can_req,
                 can_copy_remote,
+                can_copy_probe,
                 blocked,
                 confirming,
                 confirm_text,
@@ -267,6 +271,7 @@ impl InstanceState {
                 String::new(),
                 false,
                 String::new(),
+                false,
                 false,
                 false,
                 false,
@@ -324,6 +329,7 @@ impl InstanceState {
             "hasSelectedCommand": has_sel_cmd,
             "canRequestKill": can_request_kill,
             "canCopyRemoteKill": can_copy_remote_kill,
+            "canCopyRemoteProbe": can_copy_remote_probe,
             "hasKillBlockedReason": !kill_blocked_reason.is_empty(),
             "killBlockedReason": kill_blocked_reason,
             "confirmKill": confirm_kill,
@@ -539,6 +545,28 @@ impl PortInspectorService {
                         state.notice = Some(match self.locale {
                             Locale::ZhCn => format!("已复制远端命令：{cmd}"),
                             Locale::En => format!("Copied remote command: {cmd}"),
+                        });
+                        let patch = state.project(self.locale);
+                        return Ok(json!({ "patch": patch }));
+                    }
+                }
+                Ok(json!({}))
+            }
+            "copy_remote_probe" => {
+                let port = state
+                    .selected_id
+                    .as_deref()
+                    .and_then(|id| state.entries.iter().find(|e| e.id == id))
+                    .map(|e| e.local_port);
+                drop(guard);
+                if let Some(port) = port {
+                    let cmd = format!("sudo ss -tulnp | grep :{port}");
+                    write_clipboard(context, &cmd, cancel).await?;
+                    let mut guard = self.instances.lock().await;
+                    if let Some(state) = guard.get_mut(&instance) {
+                        state.notice = Some(match self.locale {
+                            Locale::ZhCn => format!("已复制远端排查命令：{cmd}"),
+                            Locale::En => format!("Copied remote probe command: {cmd}"),
                         });
                         let patch = state.project(self.locale);
                         return Ok(json!({ "patch": patch }));

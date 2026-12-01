@@ -1,5 +1,6 @@
 {
   "tool.title": "Port Inspector",
+  "tool.subtitle": "Inspect open ports and processes locally or on saved SSH hosts, with safe local kill",
   "mcp.list_ports.description": "List open ports and owning processes locally or on an SSH host with protocol, state, and text filtering.",
   "mcp.inspect_port.description": "Inspect which sockets and processes occupy a specific port locally or on an SSH host.",
   "action.refresh": "Refresh",
@@ -9,6 +10,7 @@
   "action.confirmKill": "Confirm Kill",
   "action.cancel": "Cancel",
   "action.copyKillCmd": "Copy kill command",
+  "action.copyProbeCmd": "Copy sudo probe cmd",
   "action.closeDetail": "Hide",
   "action.prevPage": "Previous",
   "action.nextPage": "Next",

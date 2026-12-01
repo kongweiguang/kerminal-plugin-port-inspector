@@ -32,6 +32,7 @@
     "hasSelectedCommand": false,
     "canRequestKill": false,
     "canCopyRemoteKill": false,
+    "canCopyRemoteProbe": false,
     "hasKillBlockedReason": false,
     "killBlockedReason": "",
     "confirmKill": false,
@@ -69,6 +70,12 @@
               "busy": "$loading"
             }
           ]
+        },
+        {
+          "type": "text",
+          "appearance": "caption",
+          "tone": "muted",
+          "text": "%tool.subtitle%"
         },
         {
           "type": "section",
@@ -148,6 +155,68 @@
           "text": "$notice",
           "tone": "success",
           "visible": "$hasNotice"
+        },
+        {
+          "type": "section",
+          "title": "%list.title%",
+          "appearance": "grouped",
+          "gap": "sm",
+          "children": [
+            {
+              "type": "text",
+              "text": "$summary",
+              "tone": "muted",
+              "appearance": "caption"
+            },
+            {
+              "type": "text",
+              "text": "$emptyText",
+              "tone": "muted",
+              "appearance": "centered-caption",
+              "visible": "$isEmpty"
+            },
+            {
+              "id": "ports-list",
+              "type": "list",
+              "items": "$rows",
+              "key": "id",
+              "title": "title",
+              "subtitle": "group",
+              "on_activate": "select_row",
+              "appearance": "flat-copy-list",
+              "row_action": "copy_row",
+              "selected_binding": "$selectedId",
+              "copied_binding": "$copiedId"
+            },
+            {
+              "type": "row",
+              "appearance": "between",
+              "gap": "sm",
+              "visible": "$hasPagination",
+              "children": [
+                {
+                  "type": "button",
+                  "action": "prev_page",
+                  "label": "%action.prevPage%",
+                  "variant": "secondary",
+                  "visible": "$canPrevPage"
+                },
+                {
+                  "type": "text",
+                  "text": "$pageLabel",
+                  "tone": "muted",
+                  "appearance": "caption"
+                },
+                {
+                  "type": "button",
+                  "action": "next_page",
+                  "label": "%action.nextPage%",
+                  "variant": "secondary",
+                  "visible": "$canNextPage"
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "section",
@@ -245,6 +314,14 @@
                 },
                 {
                   "type": "button",
+                  "action": "copy_remote_probe",
+                  "label": "%action.copyProbeCmd%",
+                  "icon": "terminal",
+                  "variant": "secondary",
+                  "visible": "$canCopyRemoteProbe"
+                },
+                {
+                  "type": "button",
                   "action": "clear_selection",
                   "label": "%action.closeDetail%",
                   "variant": "ghost"
@@ -280,68 +357,6 @@
                       "variant": "secondary"
                     }
                   ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "section",
-          "title": "%list.title%",
-          "appearance": "grouped",
-          "gap": "sm",
-          "children": [
-            {
-              "type": "text",
-              "text": "$summary",
-              "tone": "muted",
-              "appearance": "caption"
-            },
-            {
-              "type": "text",
-              "text": "$emptyText",
-              "tone": "muted",
-              "appearance": "centered-caption",
-              "visible": "$isEmpty"
-            },
-            {
-              "id": "ports-list",
-              "type": "list",
-              "items": "$rows",
-              "key": "id",
-              "title": "title",
-              "subtitle": "group",
-              "on_activate": "select_row",
-              "appearance": "flat-copy-list",
-              "row_action": "copy_row",
-              "selected_binding": "$selectedId",
-              "copied_binding": "$copiedId"
-            },
-            {
-              "type": "row",
-              "appearance": "between",
-              "gap": "sm",
-              "visible": "$hasPagination",
-              "children": [
-                {
-                  "type": "button",
-                  "action": "prev_page",
-                  "label": "%action.prevPage%",
-                  "variant": "secondary",
-                  "visible": "$canPrevPage"
-                },
-                {
-                  "type": "text",
-                  "text": "$pageLabel",
-                  "tone": "muted",
-                  "appearance": "caption"
-                },
-                {
-                  "type": "button",
-                  "action": "next_page",
-                  "label": "%action.nextPage%",
-                  "variant": "secondary",
-                  "visible": "$canNextPage"
                 }
               ]
             }

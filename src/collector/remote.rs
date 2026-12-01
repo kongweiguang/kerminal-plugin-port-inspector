@@ -16,7 +16,7 @@ else \
   printf '__KERMINAL_MODE=missing__\\n'; \
 fi";
 
-/// 从 `hosts.list` Host API 响应中提取 SSH 主机选项。
+/// 从 `hosts.list` Host API 响应中提取 SSH 主机选项，拼接可选地址与分组名以支持宿主下拉多关键词搜索。
 ///
 /// @author kongweiguang
 pub fn ssh_hosts_from_response(response: &Value) -> Vec<(String, String)> {
@@ -40,7 +40,42 @@ pub fn ssh_hosts_from_response(response: &Value) -> Vec<(String, String)> {
                 .map(str::trim)
                 .filter(|v| !v.is_empty())
                 .unwrap_or(id);
-            Some((id.to_owned(), name.to_owned()))
+            let address = host
+                .get("host")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|v| !v.is_empty());
+            let username = host
+                .get("username")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|v| !v.is_empty());
+            let port = host.get("port").and_then(Value::as_u64);
+            let group_name = host
+                .get("group_name")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|v| !v.is_empty());
+
+            let mut label = name.to_owned();
+            if let Some(addr) = address {
+                let mut endpoint = match username {
+                    Some(user) => format!("{user}@{addr}"),
+                    None => addr.to_owned(),
+                };
+                if let Some(port) = port.filter(|&p| p > 0 && p != 22) {
+                    endpoint.push(':');
+                    endpoint.push_str(&port.to_string());
+                }
+                label.push_str(" · ");
+                label.push_str(&endpoint);
+            }
+            if let Some(group) = group_name {
+                label.push_str(" [");
+                label.push_str(group);
+                label.push(']');
+            }
+            Some((id.to_owned(), label))
         })
         .collect()
 }

@@ -1,5 +1,6 @@
 {
   "tool.title": "端口与进程排查",
+  "tool.subtitle": "排查本机或已保存 SSH 主机的端口占用与进程，支持安全结束本机进程",
   "mcp.list_ports.description": "列出本机或指定 SSH 主机的开放端口与占用进程，支持按协议、监听状态和关键词过滤。",
   "mcp.inspect_port.description": "精确排查指定端口号在本机或远端 SSH 主机上的占用套接字与进程信息。",
   "action.refresh": "刷新",
@@ -9,6 +10,7 @@
   "action.confirmKill": "确认结束",
   "action.cancel": "取消",
   "action.copyKillCmd": "复制结束命令",
+  "action.copyProbeCmd": "复制 sudo 排查命令",
   "action.closeDetail": "收起",
   "action.prevPage": "上一页",
   "action.nextPage": "下一页",
