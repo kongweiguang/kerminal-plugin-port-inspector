@@ -9,7 +9,7 @@
     "zh-CN": "快速排查本机与远端 SSH 主机的开放端口、监听状态与占用进程，支持实时过滤、复制信息与本机二次确认结束进程。",
     "en": "Inspect open ports, listening states, and owning processes locally or over SSH with instant filtering and two-step local process termination."
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "api": ">=1.1.0 <2.0.0",
   "publisher": "kongweiguang",
   "license": "GPL-3.0-or-later",
